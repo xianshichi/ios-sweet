@@ -1,0 +1,20 @@
+--- a/osfmk/ipc/mach_msg.c	2026-12-02 11:11:27.793954059 +0800
++++ b/osfmk/ipc/mach_msg.c	2026-12-02 11:11:27.804953799 +0800
+@@ -229,6 +229,17 @@
+ 
+ 	mach_msg_size_t   cpout_msg_size = 0, cpout_aux_size = 0;
+ 
++	/* lmipro: what does launchd actually receive from the cache loader? */
++	if (kmsg != IKM_NULL && current_task() == init_task) {
++		mach_msg_header_t *probe_hdr = ikm_header(kmsg);
++		if (probe_hdr != NULL && probe_hdr->msgh_size > 1024) {
++			printf("P1RCV id=%u size=%u bits=%#x\n",
++			    (unsigned)probe_hdr->msgh_id,
++			    (unsigned)probe_hdr->msgh_size,
++			    (unsigned)probe_hdr->msgh_bits);
++		}
++	}
++
+ 	/*
+ 	 * unlink the special_reply_port before releasing reference to object.
+ 	 * get the thread's turnstile, if the thread donated it's turnstile to the port
