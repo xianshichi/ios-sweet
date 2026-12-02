@@ -1,0 +1,20 @@
+--- a/osfmk/ipc/mach_msg.c	2026-12-02 13:56:08.442295592 +0800
++++ b/osfmk/ipc/mach_msg.c	2026-12-02 13:56:08.463294178 +0800
+@@ -996,6 +996,17 @@
+ 	}
+ 
+ 	if (option32 & MACH_SEND_MSG) {
++		/* lmipro: who sends large Mach messages (the cache is hundreds of KB)? */
++		if (user_header.msgh_size > 4096 || send_size > 4096) {
++			static uint32_t big_snd_count;
++			if (big_snd_count < 120) {
++				printf("BIGSND id=%u size=%u usr=%u bits=%#x desc=%u\n",
++				    (unsigned)user_header.msgh_id, (unsigned)send_size,
++				    (unsigned)user_header.msgh_size,
++				    (unsigned)user_header.msgh_bits, (unsigned)desc_count);
++			}
++			big_snd_count++;
++		}
+ 		/* send_size is bound checked */
+ 		mr = mach_msg_trap_send(msg_addr, 0, (mach_msg_option64_t)option32,
+ 		    msg_timeout, priority, filter_nonfatal,
