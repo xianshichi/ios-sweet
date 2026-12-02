@@ -1,18 +1,17 @@
 --- a/osfmk/arm64/bsd_arm64.c	2026-12-02 09:57:28.163669605 +0800
-+++ b/osfmk/arm64/bsd_arm64.c	2026-12-02 09:57:28.175669312 +0800
-@@ -232,6 +232,18 @@
++++ b/osfmk/arm64/bsd_arm64.c	2026-12-02 10:25:12.810879106 +0800
+@@ -232,6 +232,17 @@
  		}
  	}
  
 +	if (current_proc() != NULL && proc_pid(current_proc()) == 1 &&
-+	    (call_number == 31 || call_number == 32)) {
++	    (call_number == 31 || call_number == 32 || call_number == 47)) {
 +		static uint32_t p1_msg_count;
-+		if (p1_msg_count < 200) {
-+			printf("P1MSG trap=%d opt=%llu snd=%llu rcv=%llu name=%llu to=%llu\n",
++		if (p1_msg_count < 300) {
++			printf("P1MSG trap=%d a1=%llu a2=%llu a3=%llu a4=%llu\n",
 +			    call_number,
-+			    (unsigned long long)args.arg2, (unsigned long long)args.arg3,
-+			    (unsigned long long)args.arg4, (unsigned long long)args.arg5,
-+			    (unsigned long long)args.arg6);
++			    (unsigned long long)args.arg1, (unsigned long long)args.arg2,
++			    (unsigned long long)args.arg3, (unsigned long long)args.arg4);
 +		}
 +		p1_msg_count++;
 +	}
