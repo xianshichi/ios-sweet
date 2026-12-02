@@ -1,0 +1,21 @@
+--- a/osfmk/ipc/mach_msg.c	2026-12-02 14:11:31.428765176 +0800
++++ b/osfmk/ipc/mach_msg.c	2026-12-02 14:11:31.439764466 +0800
+@@ -995,7 +995,17 @@
+ 		}
+ 	}
+ 
+-	if (option32 & MACH_SEND_MSG) {
++	if ((option32 & MACH_SEND_MSG) && desc_count > 0) {
++		/* lmipro: any complex message (OOL/port descriptors) being sent? */
++		static uint32_t cmplx_count;
++		if (cmplx_count < 200) {
++			printf("CMPSND id=%u size=%u bits=%#x desc=%u\n",
++			    (unsigned)user_header.msgh_id, (unsigned)send_size,
++			    (unsigned)user_header.msgh_bits, (unsigned)desc_count);
++		}
++		cmplx_count++;
++	}
++		if (option32 & MACH_SEND_MSG) {
+ 		/* send_size is bound checked */
+ 		mr = mach_msg_trap_send(msg_addr, 0, (mach_msg_option64_t)option32,
+ 		    msg_timeout, priority, filter_nonfatal,
