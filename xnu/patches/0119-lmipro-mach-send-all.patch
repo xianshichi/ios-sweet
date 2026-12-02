@@ -1,0 +1,23 @@
+--- a/osfmk/ipc/mach_msg.c	2026-12-02 14:35:43.990433247 +0800
++++ b/osfmk/ipc/mach_msg.c	2026-12-02 14:35:44.002433077 +0800
+@@ -798,6 +798,20 @@
+ 	 *
+ 	 * But checking again here can't hurt.
+ 	 */
++	/* lmipro: every send (mach_msg and mach_msg2) passes through here. */
++	{
++		static uint32_t snd_count;
++		if (snd_count < 260 &&
++		    (msg_send_size > 1024 || desc_count > 0 ||
++		    (user_header.msgh_bits & MACH_MSGH_BITS_COMPLEX))) {
++			printf("SND id=%u size=%u bits=%#x desc=%u opt=%#llx\n",
++			    (unsigned)user_header.msgh_id, (unsigned)msg_send_size,
++			    (unsigned)user_header.msgh_bits, (unsigned)desc_count,
++			    (unsigned long long)option64);
++		}
++		snd_count++;
++	}
++
+ 	if ((msg_send_size < sizeof(mach_msg_user_header_t)) || (msg_send_size & 3)) {
+ 		return MACH_SEND_MSG_TOO_SMALL;
+ 	}
